@@ -2,7 +2,7 @@
 ---
 services:
   init-gateway-active:
-    container_name: ignition-dau-rd-mes-base-init
+    container_name: ignition-init-test
     image: inductiveautomation/ignition:8.1.42
     entrypoint: sh -c
     volumes:
@@ -20,7 +20,7 @@ services:
           cp -dpR /usr/local/bin/ignition/data/* /data/ ;
         fi
   gateway-active:
-    container_name: ignition-dau-rd-mes-base
+    container_name: ignition-test
     image: inductiveautomation/ignition:8.1.42
     ports:
       - 9588:8088
@@ -47,7 +47,7 @@ services:
       -n gw-dau-rd-mes-base
 
   db:
-    container_name: mysql-dau-rd-mes-base
+    container_name: mysql-test
     image: mysql:latest
     ports:
       - 9506:3306
@@ -77,8 +77,8 @@ secrets:
 
 volumes:
   mysql-data-active:
-    name: mysql-dau-rd-mes-base
+    name: mysql-test
 
 networks:
   network:
-    name: deployment-dau-rd-mes-base
+    name: deployment-test

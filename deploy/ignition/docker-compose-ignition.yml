@@ -1,0 +1,53 @@
+version: "3.8"
+
+services:
+  gateway-active:
+    image: inductiveautomation/ignition:8.1.42
+    container_name: ${STACK}-ignition
+    ports:
+      - "${PORT_PREFIX}88:8088"   # 8088 → XX88
+      - "${PORT_PREFIX}43:8043"   # 8043 → XX43
+      - "${PORT_PREFIX}60:8060"   # 8060 → XX60
+      - "${PORT_PREFIX}13:1883"   # 1883 → XX13
+      - "${PORT_PREFIX}83:8883"   # 8883 → XX83
+    volumes:
+      - gateway-data:/usr/local/bin/ignition/data
+    networks:
+      - left_net
+      - right_net
+    environment:
+      GATEWAY_ADMIN_PASSWORD: ${GATEWAY_ADMIN_PASSWORD}
+      ACCEPT_IGNITION_EULA: "Y"
+      IGNITION_EDITION: standard
+      TZ: ${TZ}
+    command: >
+      -n ${GW_NAME}
+
+  db:
+    image: mysql:latest
+    container_name: ${STACK}-mysql
+    ports:
+      - "${PORT_PREFIX}06:3306"   # 3306 → XX06
+    volumes:
+      - mysql-data:/var/lib/mysql
+    networks:
+      - left_net
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+
+volumes:
+  gateway-data:
+    name: ${STACK}_gateway_data
+  mysql-data:
+    name: ${STACK}_mysql_data
+
+networks:
+  left_net:
+    name: ${NET_LEFT}
+    external: true
+  right_net:
+    name: ${NET_RIGHT}
+    external: true
